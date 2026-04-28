@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pro Тренер — Полная версия</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #0f0f0f);
+            color: var(--tg-theme-text-color, #ffffff);
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 20px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-stat {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* Tabs */
+        .main-tabs {
+            display: flex;
+            background: var(--tg-theme-secondary-bg-color, #1e1e2e);
+            margin: 16px 16px 0;
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .main-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .main-tab.active {
+            background: #ff6b35;
+            color: white;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #1e1e2e);
+            margin: 16px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Workout specific */
+        .workout-header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 20px 16px;
+        }
+
+        .workout-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .workout-date {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 16px;
+        }
+
+        .progress-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .exercise-card {
+            background: var(--tg-theme-secondary-bg-color, #1e1e2e);
+            margin: 12px 16px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .exercise-header {
+            padding: 16px;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .exercise-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .exercise-muscle {
+            font-size: 12px;
+            color: #ff6b35;
+        }
+
+        .exercise-stats {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .set-nav {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.3);
+            overflow-x: auto;
+        }
+
+        .set-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .set-tab.active {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .set-tab.completed {
+            background: #2e7d32;
+        }
+
+        .set-inputs {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .input-group {
+            flex: 1;
+            text-align: center;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: var(--tg-theme-bg-color, #0f0f0f);
+            color: var(--tg-theme-text-color, #fff);
+            font-size: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+            transition: opacity 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: var(--tg-theme-text-color, #fff);
+        }
+
+        .btn-success {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #c62828;
+            color: white;
+        }
+
+        .btn:active {
+            opacity: 0.7;
+        }
+
+        /* Lists */
+        .log-list, .history-list, .exercise-list {
+            margin: 16px;
+        }
+
+        .log-item, .history-item, .exercise-item {
+            background: var(--tg-theme-secondary-bg-color, #1e1e2e);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-weight {
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .log-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .history-date {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 16px 0 8px;
+            color: #ff6b35;
+        }
+
+        /* Inputs */
+        .form-group {
+            padding: 12px 16px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: var(--tg-theme-bg-color, #0f0f0f);
+            color: var(--tg-theme-text-color, #fff);
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .inline-buttons {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .chart-container {
+            padding: 16px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 200px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+        }
+
+        .goal-card {
+            background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+            margin: 16px;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .goal-value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="user-name" id="userName">🏋️ Про Тренер</div>
+        <div class="user-stats" id="userStats">
+            <div class="user-stat">📊 Всего подходов: <span id="totalLogs">0</span></div>
+            <div class="user-stat">🏆 Объём: <span id="totalVolume">0</span> кг</div>
+        </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <div class="main-tabs">
+        <div class="main-tab active" data-tab="workout">🏋️ Тренировка</div>
+        <div class="main-tab" data-tab="plan">📋 Мой план</div>
+        <div class="main-tab" data-tab="stats">📊 Статистика</div>
+        <div class="main-tab" data-tab="nutrition">🥗 Питание</div>
+        <div class="main-tab" data-tab="settings">⚙️ Настройки</div>
+    </div>
+
+    <!-- Tab: Workout -->
+    <div id="workoutTab">
+        <div class="workout-header">
+            <div class="workout-title" id="workoutName">Выбери день тренировки</div>
+            <div class="workout-date" id="workoutDate"></div>
+        </div>
+
+        <!-- Day Selection -->
+        <div id="daySelection" style="margin: 16px;">
+            <div class="inline-buttons">
+                <div class="btn btn-secondary" onclick="selectDay('ноги')">🦵 Ноги</div>
+                <div class="btn btn-secondary" onclick="selectDay('грудь')">🏋️ Грудь</div>
+                <div class="btn btn-secondary" onclick="selectDay('спина')">📐 Спина</div>
+                <div class="btn btn-secondary" onclick="selectDay('плечи')">💪 Плечи</div>
+            </div>
+            <div class="inline-buttons">
+                <div class="btn btn-secondary" onclick="selectDay('руки')">💪 Руки</div>
+                <div class="btn btn-secondary" onclick="selectDay('пресс')">🔥 Пресс</div>
+                <div class="btn btn-secondary" onclick="selectDay('кардио')">🏃 Кардио</div>
+                <div class="btn btn-secondary" onclick="addCustomExercise()">➕ Своё</div>
+            </div>
+        </div>
+
+        <!-- Exercise Selection -->
+        <div id="exerciseSelection" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Выбери упражнение</div>
+                </div>
+                <div id="exerciseList" class="exercise-list"></div>
+            </div>
+            <div class="inline-buttons">
+                <div class="btn btn-secondary" onclick="backToDays()">◀ Назад</div>
+            </div>
+        </div>
+
+        <!-- Workout Interface -->
+        <div id="workoutInterface" class="hidden">
+            <div class="exercise-card">
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-name" id="currentExerciseName">Приседания</div>
+                        <div class="exercise-muscle" id="currentExerciseMuscle">Ноги</div>
+                    </div>
+                    <div class="exercise-stats" id="currentSetStats">0/0 подходов</div>
+                </div>
+
+                <div class="set-nav" id="setNav"></div>
+
+                <div class="set-inputs">
+                    <div class="input-group">
+                        <label>🏋️ Вес (кг)</label>
+                        <input type="number" id="weightInput" placeholder="вес" step="2.5">
+                    </div>
+                    <div class="input-group">
+                        <label>🔄 Повторы</label>
+                        <input type="number" id="repsInput" placeholder="повторы">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <div class="btn btn-primary" id="saveSetBtn">✅ Сохранить подход</div>
+                    <div class="btn btn-secondary" id="skipSetBtn">⏭ Пропустить</div>
+                </div>
+            </div>
+
+            <div class="inline-buttons">
+                <div class="btn btn-secondary" id="finishExerciseBtn">✅ Закончить упражнение</div>
+                <div class="btn btn-secondary" id="addExerciseBtn">➕ Добавить упражнение</div>
+                <div class="btn btn-success" id="finishWorkoutBtn">🎉 Закончить тренировку</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Plan -->
+    <div id="planTab" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📋 Персональный план</div>
+            </div>
+            <div style="padding: 16px;" id="planContent">
+                <p>Для создания плана нужно минимум 5 записей тренировок.</p>
+                <div class="btn btn-primary" onclick="generatePlan()" style="margin-top: 12px;">🎯 Создать план</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Statistics -->
+    <div id="statsTab" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📊 Твоя статистика</div>
+            </div>
+            <div style="padding: 16px;">
+                <div class="stat-item" style="margin-bottom: 12px;">
+                    <div class="stat-value" id="statsTotalLogs">0</div>
+                    <div class="stat-label">Всего подходов</div>
+                </div>
+                <div class="stat-item" style="margin-bottom: 12px;">
+                    <div class="stat-value" id="statsUniqueEx">0</div>
+                    <div class="stat-label">Упражнений</div>
+                </div>
+                <div class="stat-item" style="margin-bottom: 12px;">
+                    <div class="stat-value" id="statsTotalVolume">0</div>
+                    <div class="stat-label">Общий объём (кг)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📈 Прогресс</div>
+            </div>
+            <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+            <div id="progressList" class="log-list"></div>
+        </div>
+    </div>
+
+    <!-- Tab: Nutrition -->
+    <div id="nutritionTab" class="hidden">
+        <div class="goal-card">
+            <div>⚡ Дневная норма калорий</div>
+            <div class="goal-value" id="caloriesTarget">2500</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="caloriesProgress" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🥗 План питания</div>
+            </div>
+            <div style="padding: 16px;">
+                <p><strong>💪 Белок:</strong> 1.6-1.8 г/кг</p>
+                <p><strong>🥑 Жиры:</strong> 0.8-1 г/кг</p>
+                <p><strong>🍚 Углеводы:</strong> 3-4 г/кг</p>
+                <hr style="margin: 12px 0; opacity: 0.2;">
+                <p><strong>🍽 Пример меню:</strong></p>
+                <p>• Завтрак: овсянка + яйца</p>
+                <p>• Обед: курица/рыба + гречка + овощи</p>
+                <p>• Ужин: творог/рыба + овощи</p>
+                <p>• Перекусы: фрукты, орехи (30г)</p>
+                <hr style="margin: 12px 0; opacity: 0.2;">
+                <p>💧 Вода: <span id="waterTarget">2.6</span> л/день</p>
+                <p>😴 Сон: 7-8 часов</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Settings -->
+    <div id="settingsTab" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">👤 Мои данные</div>
+            </div>
+            <div class="form-group">
+                <label>Имя</label>
+                <input type="text" id="userNameInput" placeholder="Твоё имя">
+            </div>
+            <div class="form-group">
+                <label>Вес (кг)</label>
+                <input type="number" id="userWeightInput" step="0.5" placeholder="Вес">
+            </div>
+            <div class="form-group">
+                <label>Рост (см)</label>
+                <input type="number" id="userHeightInput" placeholder="Рост">
+            </div>
+            <div class="form-group">
+                <label>Возраст</label>
+                <input type="number" id="userAgeInput" placeholder="Возраст">
+            </div>
+            <div class="form-group">
+                <label>Пол</label>
+                <select id="userGenderInput">
+                    <option value="male">Мужской</option>
+                    <option value="female">Женский</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Цель</label>
+                <select id="userGoalInput">
+                    <option value="health">Здоровье</option>
+                    <option value="mass">Набор массы</option>
+                    <option value="strength">Сила</option>
+                    <option value="weightloss">Похудение</option>
+                </select>
+            </div>
+            <div class="action-buttons">
+                <div class="btn btn-primary" onclick="saveUserSettings()">💾 Сохранить</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">➕ Ввести прошлые тренировки</div>
+            </div>
+            <div class="form-group">
+                <label>Формат: дата, упражнение, вес, повторы</label>
+                <textarea id="pastWorkoutsInput" rows="4" placeholder="20.04.2026, Приседания, 80, 5&#10;20.04.2026, Жим лёжа, 60, 10" style="width:100%; padding:12px; border-radius:12px; background:#0f0f0f; color:#fff; border:1px solid rgba(255,255,255,0.2);"></textarea>
+            </div>
+            <div class="action-buttons">
+                <div class="btn btn-primary" onclick="addPastWorkouts()">➕ Добавить</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚖️ Записать вес</div>
+            </div>
+            <div class="form-group">
+                <input type="number" id="weightLogInput" step="0.1" placeholder="Текущий вес">
+            </div>
+            <div class="action-buttons">
+                <div class="btn btn-primary" onclick="logWeight()">📝 Записать</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ДАННЫЕ ==========
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.MainButton.hide();
+        tg.BackButton.hide();
+
+        // Данные пользователя
+        let userData = {
+            name: "Спортсмен",
+            registered: false,
+            weight: 75,
+            height: 175,
+            age: 25,
+            gender: "male",
+            goal: "health",
+            training_logs: [],
+            weight_history: [],
+            tdee: 2500,
+            current_workout: null
+        };
+
+        // Текущее состояние тренировки
+        let currentWorkout = null;
+        let currentExerciseIndex = 0;
+        let currentSetIndex = 0;
+
+        // Шаблоны упражнений
+        const WORKOUT_DAYS = {
+            "ноги": ["Приседания", "Выпады", "Жим ногами", "Разгибание ног", "Сгибание ног", "Икры"],
+            "грудь": ["Жим лёжа", "Отжимания", "Сведение рук", "Жим гантелей", "Кроссовер"],
+            "спина": ["Подтягивания", "Тяга штанги", "Тяга гантели", "Гиперэкстензия"],
+            "плечи": ["Жим над головой", "Разводка гантелей", "Тяга к подбородку", "Махи в стороны"],
+            "руки": ["Подъём штанги на бицепс", "Молотки", "Французский жим", "Отжимания на трицепс"],
+            "пресс": ["Скручивания", "Планка", "Подъём ног", "Русский твист"],
+            "кардио": ["Бег", "Велосипед", "Эллипс", "Скакалка"]
+        };
+
+        // ========== ЗАГРУЗКА/СОХРАНЕНИЕ ДАННЫХ ==========
+        function loadUserData() {
+            try {
+                const saved = tg.CloudStorage.getItem('user_data');
+                if (saved) {
+                    userData = JSON.parse(saved);
+                    console.log('Данные загружены из CloudStorage');
+                }
+            } catch(e) {
+                console.log('Нет сохранённых данных');
+            }
+            updateUI();
+        }
+
+        function saveUserData() {
+            try {
+                tg.CloudStorage.setItem('user_data', JSON.stringify(userData));
+                console.log('Данные сохранены');
+            } catch(e) {
+                console.log('Ошибка сохранения:', e);
+            }
+        }
+
+        function saveWorkout() {
+            if (currentWorkout) {
+                try {
+                    tg.CloudStorage.setItem('current_workout', JSON.stringify(currentWorkout));
+                } catch(e) {}
+            }
+        }
+
+        // ========== РАСЧЁТЫ ==========
+        function calculateBMR() {
+            if (userData.gender === 'male') {
+                return 88.362 + (13.397 * userData.weight) + (4.799 * userData.height) - (5.677 * userData.age);
+            } else {
+                return 447.593 + (9.247 * userData.weight) + (3.098 * userData.height) - (4.330 * userData.age);
+            }
+        }
+
+        function calculateTDEE() {
+            const bmr = calculateBMR();
+            const levels = { 'health': 1.55, 'mass': 1.725, 'strength': 1.55, 'weightloss': 1.375 };
+            userData.tdee = Math.round(bmr * (levels[userData.goal] || 1.55));
+            return userData.tdee;
+        }
+
+        // ========== ГЕНЕРАЦИЯ ПЛАНА ==========
+        function generatePlan() {
+            const logs = userData.training_logs;
+            if (logs.length < 5) {
+                tg.showAlert(`❌ Нужно минимум 5 записей тренировок. Сейчас: ${logs.length}`);
+                return;
+            }
+
+            let plan = "🏋️ ПЕРСОНАЛЬНЫЙ ПЛАН ТРЕНИРОВОК 🏋️\n\n";
+            plan += `👤 ${userData.name}, план создан на основе ${logs.length} твоих подходов.\n`;
+            plan += `🎯 Цель: ${userData.goal}\n\n`;
+            plan += "----------------------------------------\n\n";
+            plan += "🦵 ДЕНЬ 1 — НОГИ\n";
+            plan += "   • Приседания: 60-70 кг x 8-12 повт x 4 подхода\n";
+            plan += "   • Выпады: 20-25 кг x 10-12 повт x 3 подхода\n";
+            plan += "   • Жим ногами: 80-100 кг x 10-12 повт x 3 подхода\n\n";
+            plan += "🏋️ ДЕНЬ 2 — ГРУДЬ + ПЛЕЧИ\n";
+            plan += "   • Жим лёжа: 50-60 кг x 8-10 повт x 4 подхода\n";
+            plan += "   • Отжимания: 10-15 повт x 3 подхода\n";
+            plan += "   • Жим над головой: 30-40 кг x 8-10 повт x 3 подхода\n\n";
+            plan += "📐 ДЕНЬ 3 — СПИНА + РУКИ\n";
+            plan += "   • Тяга штанги: 40-50 кг x 8-10 повт x 4 подхода\n";
+            plan += "   • Подтягивания: 5-8 повт x 3 подхода\n";
+            plan += "   • Подъём штанги на бицепс: 20-30 кг x 10-12 повт x 3 подхода\n\n";
+            plan += "🔥 ДЕНЬ 4 — КАРДИО + ПРЕСС\n";
+            plan += "   • Бег/велосипед: 30-40 минут\n";
+            plan += "   • Скручивания: 3 x 20-25\n";
+            plan += "   • Планка: 3 x 45-60 сек";
+
+            document.getElementById('planContent').innerHTML = `<pre style="white-space: pre-wrap; font-family: inherit;">${plan}</pre>`;
+            tg.showAlert('🎯 План создан!');
+        }
+
+        // ========== ТРЕНИРОВКА ==========
+        function selectDay(day) {
+            const exercises = WORKOUT_DAYS[day];
+            if (!exercises) return;
+
+            currentWorkout = {
+                date: new Date().toISOString().split('T')[0],
+                day: day,
+                exercises: exercises.map((ex, idx) => ({
+                    id: idx,
+                    name: ex,
+                    muscle: day,
+                    sets: [{ id: 1, weight: null, reps: null, completed: false, comment: "" }]
+                })),
+                current_exercise: 0
+            };
+            currentExerciseIndex = 0;
+            currentSetIndex = 0;
+            saveWorkout();
+
+            showExerciseSelection(exercises);
+        }
+
+        function showExerciseSelection(exercises) {
+            const container = document.getElementById('exerciseList');
+            container.innerHTML = '';
+            exercises.forEach(ex => {
+                const item = document.createElement('div');
+                item.className = 'exercise-item';
+                item.innerHTML = `
+                    <span>🏋️ ${ex}</span>
+                    <div class="btn btn-primary" style="padding: 8px 16px;" onclick="startExercise('${ex}')">Начать</div>
+                `;
+                container.appendChild(item);
+            });
+            document.getElementById('daySelection').classList.add('hidden');
+            document.getElementById('exerciseSelection').classList.remove('hidden');
+            document.getElementById('workoutInterface').classList.add('hidden');
+        }
+
+        function startExercise(exerciseName) {
+            const exercise = currentWorkout.exercises.find(e => e.name === exerciseName);
+            if (exercise) {
+                currentExerciseIndex = currentWorkout.exercises.findIndex(e => e.name === exerciseName);
+                currentSetIndex = 0;
+                updateWorkoutUI();
+                
+                document.getElementById('exerciseSelection').classList.add('hidden');
+                document.getElementById('workoutInterface').classList.remove('hidden');
+            }
+        }
+
+        function updateWorkoutUI() {
+            const exercise = currentWorkout.exercises[currentExerciseIndex];
+            if (!exercise) return;
+
+            document.getElementById('currentExerciseName').innerText = exercise.name;
+            document.getElementById('currentExerciseMuscle').innerText = exercise.muscle;
+            document.getElementById('currentSetStats').innerText = `${exercise.sets.filter(s => s.completed).length}/${exercise.sets.length} подходов`;
+
+            // Обновляем навигацию по подходам
+            const nav = document.getElementById('setNav');
+            nav.innerHTML = '';
+            exercise.sets.forEach((set, idx) => {
+                const tab = document.createElement('div');
+                tab.className = 'set-tab';
+                if (idx === currentSetIndex) tab.classList.add('active');
+                if (set.completed) tab.classList.add('completed');
+                tab.innerText = `Подход ${idx + 1}`;
+                tab.onclick = () => {
+                    currentSetIndex = idx;
+                    updateWorkoutUI();
+                };
+                nav.appendChild(tab);
+            });
+
+            const currentSet = exercise.sets[currentSetIndex];
+            const weightInput = document.getElementById('weightInput');
+            const repsInput = document.getElementById('repsInput');
+            
+            weightInput.value = currentSet.weight || '';
+            repsInput.value = currentSet.reps || '';
+        }
+
+        function saveCurrentSet() {
+            const exercise = currentWorkout.exercises[currentExerciseIndex];
+            const set = exercise.sets[currentSetIndex];
+            
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            const reps = parseInt(document.getElementById('repsInput').value);
+            
+            if (isNaN(weight) || isNaN(reps) || weight <= 0 || reps <= 0) {
+                tg.showAlert('❌ Введи корректный вес и количество повторений!');
+                return;
+            }
+            
+            set.weight = weight;
+            set.reps = reps;
+            set.completed = true;
+            set.completedAt = new Date().toISOString();
+            
+            // Сохраняем в общий лог
+            userData.training_logs.push({
+                date: currentWorkout.date,
+                exercise: exercise.name,
+                weight: weight,
+                reps: reps,
+                day: currentWorkout.day
+            });
+            
+            saveUserData();
+            saveWorkout();
+            
+            tg.showAlert(`✅ Сохранено! ${weight} кг x ${reps} повторов`);
+            
+            if (currentSetIndex + 1 < exercise.sets.length) {
+                // Добавляем новый подход
+                exercise.sets.push({ id: exercise.sets.length + 1, weight: null, reps: null, completed: false, comment: "" });
+                currentSetIndex++;
+                updateWorkoutUI();
+            } else {
+                tg.showAlert(`✅ Упражнение ${exercise.name} завершено!`);
+                finishCurrentExercise();
+            }
+        }
+
+        function skipCurrentSet() {
+            if (currentSetIndex + 1 < currentWorkout.exercises[currentExerciseIndex].sets.length) {
+                currentSetIndex++;
+                updateWorkoutUI();
+            } else {
+                finishCurrentExercise();
+            }
+        }
+
+        function finishCurrentExercise() {
+            if (currentExerciseIndex + 1 < currentWorkout.exercises.length) {
+                currentExerciseIndex++;
+                currentSetIndex = 0;
+                updateWorkoutUI();
+                tg.showAlert(`🏋️ Следующее упражнение: ${currentWorkout.exercises[currentExerciseIndex].name}`);
+            } else {
+                finishWorkout();
+            }
+        }
+
+        function addExerciseToWorkout() {
+            backToDays();
+        }
+
+        function finishWorkout() {
+            tg.showAlert('🎉 Поздравляю! Тренировка завершена!');
+            currentWorkout = null;
+            saveWorkout();
+            backToDays();
+            updateStats();
+        }
+
+        function backToDays() {
+            document.getElementById('daySelection').classList.remove('hidden');
+            document.getElementById('exerciseSelection').classList.add('hidden');
+            document.getElementById('workoutInterface').classList.add('hidden');
+            currentWorkout = null;
+        }
+
+        function addCustomExercise() {
+            const exerciseName = prompt('✏️ Введи название упражнения:');
+            if (exerciseName && exerciseName.trim()) {
+                if (!currentWorkout) {
+                    currentWorkout = {
+                        date: new Date().toISOString().split('T')[0],
+                        day: 'custom',
+                        exercises: [],
+                        current_exercise: 0
+                    };
+                }
+                currentWorkout.exercises.push({
+                    id: currentWorkout.exercises.length,
+                    name: exerciseName.trim(),
+                    muscle: 'custom',
+                    sets: [{ id: 1, weight: null, reps: null, completed: false, comment: "" }]
+                });
+                saveWorkout();
+                startExercise(exerciseName.trim());
+            }
+        }
+
+        // ========== СТАТИСТИКА ==========
+        function updateStats() {
+            const logs = userData.training_logs;
+            document.getElementById('totalLogs').innerText = logs.length;
+            document.getElementById('statsTotalLogs').innerText = logs.length;
+            
+            const uniqueEx = new Set(logs.map(l => l.exercise)).size;
+            document.getElementById('statsUniqueEx').innerText = uniqueEx;
+            
+            const totalVolume = logs.reduce((sum, l) => sum + (l.weight * l.reps), 0);
+            document.getElementById('totalVolume').innerText = totalVolume;
+            document.getElementById('statsTotalVolume').innerText = totalVolume;
+            
+            // Последние 5 записей
+            const container = document.getElementById('progressList');
+            container.innerHTML = '<div class="card-header"><div class="card-title">📋 Последние подходы</div></div>';
+            logs.slice(-5).reverse().forEach(log => {
+                const item = document.createElement('div');
+                item.className = 'log-item';
+                item.innerHTML = `
+                    <span>${log.date} • ${log.exercise}</span>
+                    <span class="log-weight">${log.weight} кг x ${log.reps}</span>
+                `;
+                container.appendChild(item);
+            });
+            
+            drawChart();
+        }
+
+        function drawChart() {
+            const logs = userData.training_logs;
+            if (logs.length === 0) return;
+            
+            const canvas = document.getElementById('progressChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = 200;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Группируем по упражнениям
+            const exercises = {};
+            logs.forEach(log => {
+                if (!exercises[log.exercise]) exercises[log.exercise] = [];
+                exercises[log.exercise].push(log);
+            });
+            
+            let y = 20;
+            ctx.fillStyle = '#ff6b35';
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#fff';
+            
+            Object.keys(exercises).slice(0, 3).forEach(ex => {
+                ctx.fillStyle = '#ff6b35';
+                ctx.fillText(ex, 10, y);
+                y += 20;
+            });
+        }
+
+        // ========== НАСТРОЙКИ ==========
+        function saveUserSettings() {
+            userData.name = document.getElementById('userNameInput').value || userData.name;
+            userData.weight = parseFloat(document.getElementById('userWeightInput').value) || userData.weight;
+            userData.height = parseFloat(document.getElementById('userHeightInput').value) || userData.height;
+            userData.age = parseInt(document.getElementById('userAgeInput').value) || userData.age;
+            userData.gender = document.getElementById('userGenderInput').value;
+            userData.goal = document.getElementById('userGoalInput').value;
+            
+            calculateTDEE();
+            saveUserData();
+            updateUI();
+            tg.showAlert('✅ Настройки сохранены!');
+        }
+
+        function addPastWorkouts() {
+            const text = document.getElementById('pastWorkoutsInput').value;
+            const lines = text.split('\n');
+            let added = 0;
+            
+            lines.forEach(line => {
+                const parts = line.split(',');
+                if (parts.length >= 4) {
+                    try {
+                        const date = parts[0].trim();
+                        const exercise = parts[1].trim();
+                        const weight = parseFloat(parts[2].trim());
+                        const reps = parseInt(parts[3].trim());
+                        
+                        userData.training_logs.push({
+                            date: date,
+                            exercise: exercise,
+                            weight: weight,
+                            reps: reps,
+                            day: 'past'
+                        });
+                        added++;
+                    } catch(e) {}
+                }
+            });
+            
+            saveUserData();
+            updateStats();
+            tg.showAlert(`✅ Добавлено ${added} записей!`);
+            document.getElementById('pastWorkoutsInput').value = '';
+        }
+
+        function logWeight() {
+            const weight = parseFloat(document.getElementById('weightLogInput').value);
+            if (isNaN(weight) || weight <= 0) {
+                tg.showAlert('❌ Введи корректный вес');
+                return;
+            }
+            
+            userData.weight = weight;
+            userData.weight_history.push({
+                date: new Date().toISOString().split('T')[0],
+                weight: weight
+            });
+            saveUserData();
+            updateUI();
+            tg.showAlert(`✅ Вес ${weight} кг сохранён!`);
+            document.getElementById('weightLogInput').value = '';
+        }
+
+        // ========== ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ==========
+        function updateUI() {
+            document.getElementById('userName').innerText = `🏋️ ${userData.name}`;
+            document.getElementById('userNameInput').value = userData.name;
+            document.getElementById('userWeightInput').value = userData.weight;
+            document.getElementById('userHeightInput').value = userData.height;
+            document.getElementById('userAgeInput').value = userData.age;
+            document.getElementById('userGenderInput').value = userData.gender;
+            document.getElementById('userGoalInput').value = userData.goal;
+            
+            const tdee = calculateTDEE();
+            document.getElementById('caloriesTarget').innerText = tdee;
+            document.getElementById('waterTarget').innerText = (userData.weight * 0.035).toFixed(1);
+            
+            updateStats();
+        }
+
+        // ========== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ==========
+        function switchTab(tabName) {
+            const tabs = ['workout', 'plan', 'stats', 'nutrition', 'settings'];
+            tabs.forEach(tab => {
+                const el = document.getElementById(tab + 'Tab');
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            document.querySelectorAll('.main-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === tabName) tab.classList.add('active');
+            });
+            
+            if (tabName === 'stats') updateStats();
+            if (tabName === 'plan') generatePlan();
+        }
+
+        // ========== НАВЕШИВАЕМ ОБРАБОТЧИКИ ==========
+        function bindEvents() {
+            document.getElementById('saveSetBtn').onclick = saveCurrentSet;
+            document.getElementById('skipSetBtn').onclick = skipCurrentSet;
+            document.getElementById('finishExerciseBtn').onclick = finishCurrentExercise;
+            document.getElementById('addExerciseBtn').onclick = addExerciseToWorkout;
+            document.getElementById('finishWorkoutBtn').onclick = finishWorkout;
+            
+            document.querySelectorAll('.main-tab').forEach(tab => {
+                tab.onclick = () => switchTab(tab.dataset.tab);
+            });
+        }
+
+        // ========== ЗАПУСК ==========
+        loadUserData();
+        bindEvents();
+        updateUI();
+        
+        console.log('Mini App загружен, все функции готовы!');
+    </script>
+</body>
+</html>
